@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电子工程师工具箱</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6',
+                        secondary: '#6366f1',
+                        accent: '#10b981',
+                        dark: '#1e293b',
+                        light: '#f8fafc'
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .glass {
+                @apply bg-white/80 backdrop-blur-md border border-white/20 shadow-lg;
+            }
+            .card {
+                @apply bg-white rounded-xl shadow-md p-6 transition-all duration-300 hover:shadow-lg;
+            }
+            .btn {
+                @apply px-4 py-2 rounded-lg font-medium transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2;
+            }
+            .btn-primary {
+                @apply bg-primary text-white hover:bg-primary/90 focus:ring-primary/50;
+            }
+            .btn-secondary {
+                @apply bg-secondary text-white hover:bg-secondary/90 focus:ring-secondary/50;
+            }
+            .btn-accent {
+                @apply bg-accent text-white hover:bg-accent/90 focus:ring-accent/50;
+            }
+            .input-field {
+                @apply w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all duration-300;
+            }
+            .tab {
+                @apply px-4 py-2 rounded-t-lg font-medium transition-all duration-300 cursor-pointer;
+            }
+            .tab-active {
+                @apply bg-white text-primary border-b-2 border-primary;
+            }
+            .tab-inactive {
+                @apply bg-gray-100 text-gray-600 hover:bg-gray-200;
+            }
+            .formula-box {
+                @apply bg-blue-50 p-4 rounded-lg border-l-4 border-primary;
+            }
+            .info-box {
+                @apply bg-green-50 p-4 rounded-lg border-l-4 border-accent;
+            }
+            .warning-box {
+                @apply bg-yellow-50 p-4 rounded-lg border-l-4 border-yellow-500;
+            }
+            .error-box {
+                @apply bg-red-50 p-4 rounded-lg border-l-4 border-red-500;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-primary/90 to-secondary min-h-screen font-inter text-dark">
+    <!-- 顶部导航栏 -->
+    <header class="fixed top-0 left-0 right-0 z-50 glass">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fa fa-calculator text-primary text-2xl"></i>
+                <h1 class="text-xl font-bold text-primary">电子工程师工具箱</h1>
+            </div>
+            <nav class="hidden md:flex space-x-6">
+                <a href="#" class="text-dark hover:text-primary transition-colors duration-300 font-medium">首页</a>
+                <a href="#tools" class="text-dark hover:text-primary transition-colors duration-300 font-medium">工具</a>
+                <a href="#about" class="text-dark hover:text-primary transition-colors duration-300 font-medium">关于</a>
+            </nav>
+            <button class="md:hidden text-dark text-xl">
+                <i class="fa fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- 英雄区域 -->
+    <section class="pt-28 pb-16 px-4">
+        <div class="container mx-auto text-center">
+            <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">电子工程师的必备工具</h1>
+            <p class="text-xl text-white/90 mb-8 max-w-3xl mx-auto">
+                提供多种电子工程计算工具，帮助您快速解决电路设计中的各种问题
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a href="#tools" class="btn btn-accent">
+                    <i class="fa fa-wrench mr-2"></i>开始使用
+                </a>
+                <a href="#about" class="btn bg-white text-primary hover:bg-gray-100">
+                    <i class="fa fa-info-circle mr-2"></i>了解更多
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 工具区域 -->
+    <section id="tools" class="py-16 px-4 bg-light/90">
+        <div class="container mx-auto">
+            <h2 class="text-3xl font-bold text-center mb-12">常用工具</h2>
+            
+            <!-- 工具标签页 -->
+            <div class="mb-6 border-b border-gray-200">
+                <div class="flex overflow-x-auto space-x-1">
+                    <button class="tab tab-active" onclick="switchTool('resistor-calc')">
+                        <i class="fa fa-sliders mr-1"></i>电阻计算
+                    </button>
+                    <button class="tab tab-inactive" onclick="switchTool('adc-calc')">
+                        <i class="fa fa-exchange mr-1"></i>ADC转换
+                    </button>
+                    <button class="tab tab-inactive" onclick="switchTool('basic-electronics')">
+                        <i class="fa fa-bolt mr-1"></i>基础电子学
+                    </button>
+                    <button class="tab tab-inactive" onclick="switchTool('timer-pwm')">
+                        <i class="fa fa-clock-o mr-1"></i>定时器/PWM
+                    </button>
+                    <button class="tab tab-inactive" onclick="switchTool('uart-calc')">
+                        <i class="fa fa-plug mr-1"></i>UART波特率
+                    </button>
+                    <button class="tab tab-inactive" onclick="switchTool('led-resistor')">
+                        <i class="fa fa-lightbulb-o mr-1"></i>LED限流
+                    </button>
+                    <button class="tab tab-inactive" onclick="switchTool('voltage-divider')">
+                        <i class="fa fa-random mr-1"></i>分压电路
+                    </button>
+                    <button class="tab tab-inactive" onclick="switchTool('capacitor')">
+                        <i class="fa fa-battery-three-quarters mr-1"></i>电容计算
+                    </button>
+                    <button class="tab tab-inactive" onclick="switchTool('inductor')">
+                        <i class="fa fa-magnet mr-1"></i>电感计算
+                    </button>
+                    <button class="tab tab-inactive" onclick="switchTool('op-amp')">
+                        <i class="fa fa-signal mr-1"></i>运放计算
+                    </button>
+                </div>
+            </div>
+
+            <!-- 工具内容 -->
+            <div class="tool-content" id="resistor-calc">
+                <div class="card">
+                    <h3 class="text-2xl font-bold mb-6 text-primary">电阻组合电压计算器</h3>
+                    
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">电阻数量</label>
+                        <select id="resistorCount" class="input-field">
+                            <option value="2">2个电阻</option>
+                            <option value="3" selected>3个电阻</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">输入电压 (V)</label>
+                        <input type="number" id="voltage" step="0.01" value="3.3" min="0" required class="input-field">
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">电阻 R1 (Ω)</label>
+                        <input type="number" id="r1" step="0.1" value="330" min="0.1" required class="input-field">
+                        <p class="text-xs text-gray-500 mt-1">例如：330</p>
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">R1 误差 (%)</label>
+                        <input type="number" id="r1Tolerance" step="0.1" value="1" min="0" required class="input-field">
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">电阻 R2 (Ω)</label>
+                        <input type="number" id="r2" step="0.1" value="5100" min="0.1" required class="input-field">
+                        <p class="text-xs text-gray-500 mt-1">例如：5100</p>
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">R2 误差 (%)</label>
+                        <input type="number" id="r2Tolerance" step="0.1" value="1" min="0" required class="input-field">
+                    </div>
+
+                    <div class="mb-6" id="r3Group">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">电阻 R3 (Ω)</label>
+                        <input type="number" id="r3" step="0.1" value="5000" min="0.1" required class="input-field">
+                        <p class="text-xs text-gray-500 mt-1">例如：5000</p>
+                    </div>
+
+                    <div class="mb-6" id="r3ToleranceGroup">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">R3 误差 (%)</label>
+                        <input type="number" id="r3Tolerance" step="0.1" value="10" min="0" required class="input-field">
+                    </div>
+
+                    <button onclick="calculateVoltage()" class="btn btn-primary w-full">
+                        <i class="fa fa-calculator mr-2"></i>计算电压
+                    </button>
+
+                    <div class="mt-6" id="result">
+                        <h4 class="text-lg font-bold mb-4">计算结果</h4>
+                        <p>选择的电阻组合将在此显示最佳和最差情况下的电压值。</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tool-content hidden" id="adc-calc">
+                <div class="card">
+                    <h3 class="text-2xl font-bold mb-6 text-primary">ADC值与电压转换</h3>
+                    
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">参考电压 (V)</label>
+                        <input type="number" id="adcRefVoltage" step="0.01" value="3.3" min="0" required class="input-field">
+                        <p class="text-xs text-gray-500 mt-1">例如：3.3V、5.0V、2.5V等</p>
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">ADC 分辨率</label>
+                        <select id="adcBits" class="input-field">
+                            <option value="12">12位 (4096级)</option>
+                            <option value="16">16位 (65536级)</option>
+                            <option value="10">10位 (1024级)</option>
+                            <option value="8">8位 (256级)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">输入电压 (V)</label>
+                        <input type="number" id="inputVoltage" step="0.0001" value="0" min="0" max="99.99" required class="input-field">
+                        <p class="text-xs text-gray-500 mt-1">输入电压值，将转换为ADC值</p>
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">或输入 ADC 值</label>
+                        <input type="number" id="inputAdc" step="1" value="0" min="0" required class="input-field">
+                        <p class="text-xs text-gray-500 mt-1">输入ADC值，将转换为电压值</p>
+                    </div>
+
+                    <button onclick="convertAdc()" class="btn btn-primary w-full">
+                        <i class="fa fa-exchange mr-2"></i>转换
+                    </button>
+
+                    <div class="mt-6" id="adcResult">
+                        <h4 class="text-lg font-bold mb-4">转换结果</h4>
+                        <p>在此显示ADC值与电压值的转换结果。</p>
+                    </div>
+
+                    <div class="mt-8">
+                        <h4 class="text-lg font-bold mb-4">常用参考电压对照表</h4>
+                        <div class="overflow-x-auto">
+                            <table id="adcComparisonTable" class="w-full border-collapse">
+                                <thead>
+                                    <tr class="bg-primary text-white">
+                                        <th class="border p-2 text-left">电压 (V)</th>
+                                        <th class="border p-2 text-left">12位ADC值</th>
+                                        <th class="border p-2 text-left">16位ADC值</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tool-content hidden" id="basic-electronics">
+                <div class="card">
+                    <h3 class="text-2xl font-bold mb-6 text-primary">基础电子学计算</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div class="formula-box">
+                            <h4 class="font-bold text-primary mb-2">欧姆定律</h4>
+                            <p class="font-mono">I = V / R</p>
+                            <p class="font-mono">V = I × R</p>
+                            <p class="font-mono">R = V / I</p>
+                        </div>
+                        <div class="formula-box">
+                            <h4 class="font-bold text-primary mb-2">功率公式</h4>
+                            <p class="font-mono">P = V × I = I² × R = V² / R</p>
+                        </div>
+                        <div class="formula-box md:col-span-2">
+                            <h4 class="font-bold text-primary mb-2">电容充电时间</h4>
+                            <p class="font-mono">t = R × C × ln(1 - Vc/Vs)</p>
+                            <p class="font-mono">Vc = Vs × (1 - e^(-t/RC))</p>
+                        </div>
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">计算类型</label>
+                        <select id="calc-type" class="input-field">
+                            <option value="ohms">欧姆定律 (I = V/R)</option>
+                            <option value="power">功率计算 (P = VI)</option>
+                            <option value="capacitor">电容充电时间</option>
+                        </select>
+                    </div>
+
+                    <div id="ohms-inputs" class="calc-inputs">
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">电压 (V)</label>
+                            <input type="number" id="calc-voltage" step="0.001" value="5" class="input-field">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">电阻 (Ω)</label>
+                            <input type="number" id="calc-resistance" step="0.1" value="1000" class="input-field">
+                        </div>
+                    </div>
+
+                    <div id="power-inputs" class="calc-inputs hidden">
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">电压 (V)</label>
+                            <input type="number" id="calc-power-voltage" step="0.001" value="5" class="input-field">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">电流 (A)</label>
+                            <input type="number" id="calc-current" step="0.001" value="0.02" class="input-field">
+                        </div>
+                    </div>
+
+                    <div id="capacitor-inputs" class="calc-inputs hidden">
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">电容 (μF)</label>
+                            <input type="number" id="calc-capacitor" step="0.1" value="100" class="input-field">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">电阻 (kΩ)</label>
+                            <input type="number" id="calc-resistor-cap" step="0.1" value="10" class="input-field">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">目标电压 (V)</label>
+                            <input type="number" id="calc-target-voltage" step="0.01" value="3.3" class="input-field">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">电源电压 (V)</label>
+                            <input type="number" id="calc-source-voltage" step="0.01" value="5" class="input-field">
+                        </div>
+                    </div>
+
+                    <button onclick="calculateBasicElectronics()" class="btn btn-primary w-full">
+                        <i class="fa fa-calculator mr-2"></i>计算
+                    </button>
+
+                    <div class="mt-6" id="basic-result">
+                        <h4 class="text-lg font-bold mb-4">计算结果</h4>
+                        <p>在此显示计算结果</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tool-content hidden" id="timer-pwm">
+                <div class="card">
+                    <h3 class="text-2xl font-bold mb-6 text-primary">定时器与PWM计算</h3>
+                    
+                    <div class="formula-box mb-6">
+                        <h4 class="font-bold text-primary mb-2">PWM频率与占空比</h4>
+                        <p class="font-mono">PWM频率 = 时钟频率 / ((PSC+1) × (ARR+1))</p>
+                        <p class="font-mono">占空比 = (CCR / (ARR+1)) × 100%</p>
+                        <p class="font-mono">分辨率 = log2(ARR+1) 位</p>
+                    </div>
+
+                    <div class="formula-box mb-6">
+                        <h4 class="font-bold text-primary mb-2">定时时间计算</h4>
+                        <p class="font-mono">定时时间 = (PSC+1) × (ARR+1) × (溢出周期) / 时钟频率</p>
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">系统时钟 (MHz)</label>
+                        <input type="number" id="timer-clock" step="1" value="72" class="input-field">
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">预分频系数 (PSC)</label>
+                        <input type="number" id="timer-prescaler" step="1" value="71" class="input-field">
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">自动重装载值 (ARR)</label>
+                        <input type="number" id="timer-arr" step="1" value="999" class="input-field">
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">比较寄存器值 (CCR)</label>
+                        <input type="number" id="timer-ccr" step="1" value="500" class="input-field">
+                    </div>
+
+                    <button onclick="calculateTimerPwm()" class="btn btn-primary w-full">
+                        <i class="fa fa-calculator mr-2"></i>计算PWM参数
+                    </button>
+
+                    <div class="mt-6" id="timer-result">
+                        <h4 class="text-lg font-bold mb-4">PWM计算结果</h4>
+                        <p>在此显示PWM参数计算结果</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tool-content hidden" id="uart-calc">
+                <div class="card">
+                    <h3 class="text-2xl font-bold mb-6 text-primary">UART波特率计算</h3>
+                    
+                    <div class="formula-box mb-6">
+                        <h4 class="font-bold text-primary mb-2">STM32 UART波特率</h4>
+                        <p class="font-mono">波特率 = 时钟频率 / (16 × USARTDIV)</p>
+                        <p class="font-mono">USARTDIV = DIV_Mantissa + (DIV_Fraction / 16)</p>
+                        <p class="font-mono">波特率误差 = |实际波特率 - 目标波特率| / 目标波特率 × 100%</p>
+                    </div>
+
+                    <div class="formula-box mb-6">
+                        <h4 class="font-bold text-primary mb-2">STM8 UART波特率</h4>
+                        <p class="font-mono">波特率 = 时钟频率 / (2 × UART_DIV)</p>
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">MCU类型</label>
+                        <select id="uart-mcu-type" class="input-field">
+                            <option value="stm32">STM32 (APB时钟)</option>
+                            <option value="stm8">STM8 (主时钟)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">时钟频率 (MHz)</label>
+                        <input type="number" id="uart-clock" step="1" value="72" class="input-field">
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">目标波特率</label>
+                        <input type="number" id="uart-baudrate" step="100" value="115200" class="input-field">
+                    </div>
+
+                    <button onclick="calculateUart()" class="btn btn-primary w-full">
+                        <i class="fa fa-calculator mr-2"></i>计算波特率参数
+                    </button>
+
+                    <div class="mt-6" id="uart-result">
+                        <h4 class="text-lg font-bold mb-4">UART计算结果</h4>
+                        <p>在此显示波特率配置结果</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tool-content hidden" id="led-resistor">
+                <div class="card">
+                    <h3 class="text-2xl font-bold mb-6 text-primary">LED限流电阻计算</h3>
+                    
+                    <div class="formula-box mb-6">
+                        <h4 class="font-bold text-primary mb-2">限流电阻公式</h4>
+                        <p class="font-mono">R = (Vsupply - Vled) / Iled</p>
+                        <p class="font-mono">功率 = Iled × (Vsupply - Vled)</p>
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">电源电压 (V)</label>
+                        <input type="number" id="led-supply" step="0.1" value="5" class="input-field">
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">LED正向压降 (V)</label>
+                        <input type="number" id="led-forward-v" step="0.01" value="2.0" class="input-field">
+                        <p class="text-xs text-gray-500 mt-1">红/黄: 1.8-2.2V, 绿/蓝: 2.8-3.6V, 白: 3.0-3.6V</p>
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">LED工作电流 (mA)</label>
+                        <input type="number" id="led-current" step="1" value="20" class="input-field">
+                        <p class="text-xs text-gray-500 mt-1">常规LED: 10-20mA, 高亮LED: 2-5mA</p>
+                    </div>
+
+                    <button onclick="calculateLedResistor()" class="btn btn-primary w-full">
+                        <i class="fa fa-calculator mr-2"></i>计算限流电阻
+                    </button>
+
+                    <div class="mt-6" id="led-result">
+                        <h4 class="text-lg font-bold mb-4">LED计算结果</h4>
+                        <p>在此显示限流电阻计算结果</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tool-content hidden" id="voltage-divider">
+                <div class="card">
+                    <h3 class="text-2xl font-bold mb-6 text-primary">分压电路计算</h3>
+                    
+                    <div class="formula-box mb-6">
+                        <h4 class="font-bold text-primary mb-2">分压公式</h4>
+                        <p class="font-mono">Vout = Vin × R2 / (R1 + R2)</p>
+                        <p class="font-mono">R1 = Vin × R2 / Vout - R2</p>
+                        <p class="font-mono">负载效应: Vout = Vin × (R2 || Rload) / (R1 + (R2 || Rload))</p>
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">输入电压 Vin (V)</label>
+                        <input type="number" id="vd-input-voltage" step="0.1" value="12" class="input-field">
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">电阻 R1 (Ω)</label>
+                        <input type="number" id="vd-r1" step="100" value="10000" class="input-field">
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">电阻 R2 (Ω)</label>
+                        <input type="number" id="vd-r2" step="100" value="4700" class="input-field">
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">负载电阻 Rload (kΩ) (可选)</label>
+                        <input type="number" id="vd-rload" step="1" value="0" class="input-field">
+                        <p class="text-xs text-gray-500 mt-1">0表示无负载或忽略负载效应</p>
+                    </div>
+
+                    <button onclick="calculateVoltageDivider()" class="btn btn-primary w-full">
+                        <i class="fa fa-calculator mr-2"></i>计算分压值
+                    </button>
+
+                    <div class="mt-6" id="vd-result">
+                        <h4 class="text-lg font-bold mb-4">分压计算结果</h4>
+                        <p>在此显示分压电路计算结果</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tool-content hidden" id="capacitor">
+                <div class="card">
+                    <h3 class="text-2xl font-bold mb-6 text-primary">电容计算</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div class="formula-box">
+                            <h4 class="font-bold text-primary mb-2">电容串联</h4>
+                            <p class="font-mono">1/Ct = 1/C1 + 1/C2 + ... + 1/Cn</p>
+                        </div>
+                        <div class="formula-box">
+                            <h4 class="font-bold text-primary mb-2">电容并联</h4>
+                            <p class="font-mono">Ct = C1 + C2 + ... + Cn</p>
+                        </div>
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">计算类型</label>
+                        <select id="capacitor-type" class="input-field">
+                            <option value="series">串联电容</option>
+                            <option value="parallel">并联电容</option>
+                            <option value="charging">电容充电时间</option>
+                        </select>
+                    </div>
+
+                    <div id="capacitor-series" class="capacitor-inputs">
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">电容 C1 (μF)</label>
+                            <input type="number" id="c1" step="0.1" value="100" min="0.1" class="input-field">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">电容 C2 (μF)</label>
+                            <input type="number" id="c2" step="0.1" value="220" min="0.1" class="input-field">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">电容 C3 (μF) (可选)</label>
+                            <input type="number" id="c3" step="0.1" value="0" min="0" class="input-field">
+                            <p class="text-xs text-gray-500 mt-1">0表示不使用</p>
+                        </div>
+                    </div>
+
+                    <div id="capacitor-parallel" class="capacitor-inputs hidden">
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">电容 C1 (μF)</label>
+                            <input type="number" id="pc1" step="0.1" value="100" min="0.1" class="input-field">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">电容 C2 (μF)</label>
+                            <input type="number" id="pc2" step="0.1" value="220" min="0.1" class="input-field">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">电容 C3 (μF) (可选)</label>
+                            <input type="number" id="pc3" step="0.1" value="0" min="0" class="input-field">
+                            <p class="text-xs text-gray-500 mt-1">0表示不使用</p>
+                        </div>
+                    </div>
+
+                    <div id="capacitor-charging" class="capacitor-inputs hidden">
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">电容 (μF)</label>
+                            <input type="number" id="charge-c" step="0.1" value="100" min="0.1" class="input-field">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">电阻 (kΩ)</label>
+                            <input type="number" id="charge-r" step="0.1" value="10" min="0.1" class="input-field">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">电源电压 (V)</label>
+                            <input type="number" id="charge-v" step="0.1" value="5" min="0.1" class="input-field">
+                        </div>
+                    </div>
+
+                    <button onclick="calculateCapacitor()" class="btn btn-primary w-full">
+                        <i class="fa fa-calculator mr-2"></i>计算电容
+                    </button>
+
+                    <div class="mt-6" id="capacitor-result">
+                        <h4 class="text-lg font-bold mb-4">计算结果</h4>
+                        <p>在此显示电容计算结果</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tool-content hidden" id="inductor">
+                <div class="card">
+                    <h3 class="text-2xl font-bold mb-6 text-primary">电感计算</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div class="formula-box">
+                            <h4 class="font-bold text-primary mb-2">电感串联</h4>
+                            <p class="font-mono">Lt = L1 + L2 + ... + Ln</p>
+                        </div>
+                        <div class="formula-box">
+                            <h4 class="font-bold text-primary mb-2">电感并联</h4>
+                            <p class="font-mono">1/Lt = 1/L1 + 1/L2 + ... + 1/Ln</p>
+                        </div>
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">计算类型</label>
+                        <select id="inductor-type" class="input-field">
+                            <option value="series">串联电感</option>
+                            <option value="parallel">并联电感</option>
+                            <option value="inductor-time">电感时间常数</option>
+                        </select>
+                    </div>
+
+                    <div id="inductor-series" class="inductor-inputs">
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">电感 L1 (mH)</label>
+                            <input type="number" id="l1" step="0.1" value="10" min="0.1" class="input-field">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">电感 L2 (mH)</label>
+                            <input type="number" id="l2" step="0.1" value="22" min="0.1" class="input-field">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">电感 L3 (mH) (可选)</label>
+                            <input type="number" id="l3" step="0.1" value="0" min="0" class="input-field">
+                            <p class="text-xs text-gray-500 mt-1">0表示不使用</p>
+                        </div>
+                    </div>
+
+                    <div id="inductor-parallel" class="inductor-inputs hidden">
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">电感 L1 (mH)</label>
+                            <input type="number" id="pl1" step="0.1" value="10" min="0.1" class="input-field">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">电感 L2 (mH)</label>
+                            <input type="number" id="pl2" step="0.1" value="22" min="0.1" class="input-field">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">电感 L3 (mH) (可选)</label>
+                            <input type="number" id="pl3" step="0.1" value="0" min="0" class="input-field">
+                            <p class="text-xs text-gray-500 mt-1">0表示不使用</p>
+                        </div>
+                    </div>
+
+                    <div id="inductor-time" class="inductor-inputs hidden">
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">电感 (mH)</label>
+                            <input type="number" id="time-l" step="0.1" value="10" min="0.1" class="input-field">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">电阻 (Ω)</label>
+                            <input type="number" id="time-r" step="0.1" value="100" min="0.1" class="input-field">
+                        </div>
+                    </div>
+
+                    <button onclick="calculateInductor()" class="btn btn-primary w-full">
+                        <i class="fa fa-calculator mr-2"></i>计算电感
+                    </button>
+
+                    <div class="mt-6" id="inductor-result">
+                        <h4 class="text-lg font-bold mb-4">计算结果</h4>
+                        <p>在此显示电感计算结果</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tool-content hidden" id="op-amp">
+                <div class="card">
+                    <h3 class="text-2xl font-bold mb-6 text-primary">运放计算</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div class="formula-box">
+                            <h4 class="font-bold text-primary mb-2">反相放大器</h4>
+                            <p class="font-mono">Vout = - (Rf / Rin) × Vin</p>
+                        </div>
+                        <div class="formula-box">
+                            <h4 class="font-bold text-primary mb-2">同相放大器</h4>
+                            <p class="font-mono">Vout = (1 + Rf / Rin) × Vin</p>
+                        </div>
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">运放类型</label>
+                        <select id="op-amp-type" class="input-field">
+                            <option value="inverting">反相放大器</option>
+                            <option value="non-inverting">同相放大器</option>
+                            <option value="differential">差分放大器</option>
+                        </select>
+                    </div>
+
+                    <div id="op-amp-inverting" class="op-amp-inputs">
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">输入电阻 Rin (kΩ)</label>
+                            <input type="number" id="rin" step="0.1" value="10" min="0.1" class="input-field">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">反馈电阻 Rf (kΩ)</label>
+                            <input type="number" id="rf" step="0.1" value="100" min="0.1" class="input-field">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">输入电压 Vin (V)</label>
+                            <input type="number" id="vin" step="0.1" value="1" class="input-field">
+                        </div>
+                    </div>
+
+                    <div id="op-amp-non-inverting" class="op-amp-inputs hidden">
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">输入电阻 Rin (kΩ)</label>
+                            <input type="number" id="nin-rin" step="0.1" value="10" min="0.1" class="input-field">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">反馈电阻 Rf (kΩ)</label>
+                            <input type="number" id="nin-rf" step="0.1" value="100" min="0.1" class="input-field">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">输入电压 Vin (V)</label>
+                            <input type="number" id="nin-vin" step="0.1" value="1" class="input-field">
+                        </div>
+                    </div>
+
+                    <div id="op-amp-differential" class="op-amp-inputs hidden">
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">电阻 R1 (kΩ)</label>
+                            <input type="number" id="diff-r1" step="0.1" value="10" min="0.1" class="input-field">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">电阻 R2 (kΩ)</label>
+                            <input type="number" id="diff-r2" step="0.1" value="100" min="0.1" class="input-field">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">输入电压 V1 (V)</label>
+                            <input type="number" id="diff-v1" step="0.1" value="2" class="input-field">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">输入电压 V2 (V)</label>
+                            <input type="number" id="diff-v2" step="0.1" value="1" class="input-field">
+                        </div>
+                    </div>
+
+                    <button onclick="calculateOpAmp()" class="btn btn-primary w-full">
+                        <i class="fa fa-calculator mr-2"></i>计算运放
+                    </button>
+
+                    <div class="mt-6" id="op-amp-result">
+                        <h4 class="text-lg font-bold mb-4">计算结果</h4>
+                        <p>在此显示运放计算结果</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 关于区域 -->
+    <section id="about" class="py-16 px-4 bg-dark text-white">
+        <div class="container mx-auto">
+            <h2 class="text-3xl font-bold text-center mb-12">关于本工具箱</h2>
+            <div class="max-w-3xl mx-auto text-center">
+                <p class="mb-6 text-white/80">
+                    电子工程师工具箱是一个为电子工程师、学生和爱好者设计的在线工具集合，提供多种实用的电子电路计算工具。
+                </p>
+                <p class="mb-6 text-white/80">
+                    本工具箱包含了电阻计算、ADC转换、基础电子学、定时器/PWM、UART波特率、LED限流、分压电路、电容计算、电感计算和运放计算等常用工具。
+                </p>
+                <p class="text-white/80">
+                    所有计算均在客户端完成，无需联网，保护您的隐私。
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="py-8 px-4 bg-dark/80 text-white/60">
+        <div class="container mx-auto text-center">
+            <p>© 2026 电子工程师工具箱 | 设计与开发</p>
+        </div>
+    </footer>
+
+    <script>
+        // 切换工具标签
+        function switchTool(toolId) {
+            // 隐藏所有工具内容
+            document.querySelectorAll('.tool-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // 移除所有标签的活跃状态
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('tab-active');
+                tab.classList.add('tab-inactive');
+            });
+            
+            // 显示选中的工具内容
+            document.getElementById(toolId).classList.remove('hidden');
+            
+            // 激活当前标签
+            event.target.classList.remove('tab-inactive');
+            event.target.classList.add('tab-active');
+        }
+
+        // 切换电阻数量
+        document.getElementById('resistorCount').addEventListener('change', function() {
+            const count = this.value;
+            const r3Group = document.getElementById('r3Group');
+            const r3ToleranceGroup = document.getElementById('r3ToleranceGroup');
+            
+            if (count === '2') {
+                r3Group.style.display = 'none';
+                r3ToleranceGroup.style.display = 'none';
+            } else {
+                r3Group.style.display = 'block';
+                r3ToleranceGroup.style.display = 'block';
+            }
+        });
+
+        // 计算电压
+        function calculateVoltage() {
+            try {
+                const voltage = parseFloat(document.getElementById('voltage').value);
+                const r1 = parseFloat(document.getElementById('r1').value);
+                const r1Tolerance = parseFloat(document.getElementById('r1Tolerance').value);
+                const r2 = parseFloat(document.getElementById('r2').value);
+                const r2Tolerance = parseFloat(document.getElementById('r2Tolerance').value);
+                const count = document.getElementById('resistorCount').value;
+                
+                let r3, r3Tolerance;
+                if (count === '3') {
+                    r3 = parseFloat(document.getElementById('r3').value);
+                    r3Tolerance = parseFloat(document.getElementById('r3Tolerance').value);
+                }
+
+                // 计算各电阻的最大值和最小值
+                const r1Min = r1 * (1 - r1Tolerance / 100);
+                const r1Max = r1 * (1 + r1Tolerance / 100);
+                const r2Min = r2 * (1 - r2Tolerance / 100);
+                const r2Max = r2 * (1 + r2Tolerance / 100);
+                
+                let scenarios = [];
+                
+                if (count === '2') {
+                    // 两个电阻的情况：电压计算为 V * (R2 / (R1 + R2))
+                    // 最佳组合和最差组合需要分析
+                    
+                    // 计算所有可能的组合
+                    const combinations = [
+                        { r1: r1Min, r2: r2Min },
+                        { r1: r1Min, r2: r2Max },
+                        { r1: r1Max, r2: r2Min },
+                        { r1: r1Max, r2: r2Max }
+                    ];
+                    
+                    // 计算每种组合的电压
+                    combinations.forEach(combo => {
+                        const vOut = voltage * (combo.r2 / (combo.r1 + combo.r2));
+                        scenarios.push({
+                            r1: combo.r1,
+                            r2: combo.r2,
+                            voltage: vOut
+                        });
+                    });
+                    
+                } else {
+                    // 三个电阻的情况：电压计算为 V * (R2 / (R1 + R3 + R2))
+                    const r3Min = r3 * (1 - r3Tolerance / 100);
+                    const r3Max = r3 * (1 + r3Tolerance / 100);
+                    
+                    // 计算所有可能的组合
+                    const combinations = [
+                        { r1: r1Min, r2: r2Min, r3: r3Min },
+                        { r1: r1Min, r2: r2Min, r3: r3Max },
+                        { r1: r1Min, r2: r2Max, r3: r3Min },
+                        { r1: r1Min, r2: r2Max, r3: r3Max },
+                        { r1: r1Max, r2: r2Min, r3: r3Min },
+                        { r1: r1Max, r2: r2Min, r3: r3Max },
+                        { r1: r1Max, r2: r2Max, r3: r3Min },
+                        { r1: r1Max, r2: r2Max, r3: r3Max }
+                    ];
+                    
+                    // 计算每种组合的电压
+                    combinations.forEach(combo => {
+                        const vOut = voltage * (combo.r2 / (combo.r1 + combo.r3 + combo.r2));
+                        scenarios.push({
+                            r1: combo.r1,
+                            r2: combo.r2,
+                            r3: combo.r3,
+                            voltage: vOut
+                        });
+                    });
+                }
+                
+                // 排序找到最佳和最差组合
+                scenarios.sort((a, b) => a.voltage - b.voltage);
+                
+                const worstCase = scenarios[0]; // 电压最低
+                const bestCase = scenarios[scenarios.length - 1]; // 电压最高
+                
+                // 计算标称值
+                let nominalVoltage;
+                if (count === '2') {
+                    nominalVoltage = voltage * (r2 / (r1 + r2));
+                } else {
+                    nominalVoltage = voltage * (r2 / (r1 + r3 + r2));
+                }
+                
+                // 计算偏差
+                const worstCaseDeviation = Math.abs(worstCase.voltage - nominalVoltage).toFixed(3);
+                const bestCaseDeviation = Math.abs(bestCase.voltage - nominalVoltage).toFixed(3);
+                
+                // 显示结果
+                let resultHtml = `
+                    <h4 class="text-lg font-bold mb-4">计算结果</h4>
+                    <div class="info-box mb-4">
+                        <p><strong>标称电压值:</strong> ${nominalVoltage.toFixed(3)} V</p>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse">
+                            <thead>
+                                <tr class="bg-primary text-white">
+                                    <th class="border p-2 text-left">组合类型</th>
+                                    <th class="border p-2 text-left">${count === '2' ? 'R1 (Ω)' : 'R1 (Ω)'}</th>
+                                    <th class="border p-2 text-left">${count === '2' ? 'R2 (Ω)' : 'R2 (Ω)'}</th>
+                                    ${count === '3' ? '<th class="border p-2 text-left">R3 (Ω)</th>' : ''}
+                                    <th class="border p-2 text-left">电压 (V)</th>
+                                    <th class="border p-2 text-left">与标称值偏差</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="bg-gray-50">
+                                    <td class="border p-2">最差组合</td>
+                                    <td class="border p-2">${worstCase.r1.toFixed(2)}</td>
+                                    <td class="border p-2">${worstCase.r2.toFixed(2)}</td>
+                                    ${count === '3' ? `<td class="border p-2">${worstCase.r3.toFixed(2)}</td>` : ''}
+                                    <td class="border p-2">${worstCase.voltage.toFixed(3)}</td>
+                                    <td class="border p-2">${worstCaseDeviation}</td>
+                                </tr>
+                                <tr class="bg-white">
+                                    <td class="border p-2">最佳组合</td>
+                                    <td class="border p-2">${bestCase.r1.toFixed(2)}</td>
+                                    <td class="border p-2">${bestCase.r2.toFixed(2)}</td>
+                                    ${count === '3' ? `<td class="border p-2">${bestCase.r3.toFixed(2)}</td>` : ''}
+                                    <td class="border p-2">${bestCase.voltage.toFixed(3)}</td>
+                                    <td class="border p-2">${bestCaseDeviation}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+                
+                document.getElementById('result').innerHTML = resultHtml;
+                
+            } catch (error) {
+                document.getElementById('result').innerHTML = `<div class="error-box"><p>计算错误: ${error.message}</p></div>`;
+                console.error('Calculation error:', error);
+            }
+        }
+
+        // ADC值与电压转换函数
+        function convertAdc() {
+            try {
+                const refVoltage = parseFloat(document.getElementById('adcRefVoltage').value);
+                const adcBits = parseInt(document.getElementById('adcBits').value);
+                const inputVoltage = parseFloat(document.getElementById('inputVoltage').value);
+                const inputAdc = parseInt(document.getElementById('inputAdc').value);
+                
+                // 计算ADC最大值
+                const maxAdc = Math.pow(2, adcBits) - 1;
+                
+                // 电压转ADC值
+                const voltageToAdc = Math.round((inputVoltage / refVoltage) * maxAdc);
+                
+                // ADC值转电压
+                const adcToVoltage = (inputAdc / maxAdc) * refVoltage;
+                
+                // 计算12位和16位的对应值（用于参考表）
+                const maxAdc12 = 4095;
+                const maxAdc16 = 65535;
+                const voltageToAdc12 = Math.round((inputVoltage / refVoltage) * maxAdc12);
+                const voltageToAdc16 = Math.round((inputVoltage / refVoltage) * maxAdc16);
+                
+                // 验证范围
+                let voltageWarning = '';
+                let adcWarning = '';
+                
+                if (inputVoltage > refVoltage) {
+                    voltageWarning = `<div class="warning-box"><p>⚠️ 输入电压 ${inputVoltage}V 超过参考电压 ${refVoltage}V，ADC值将被饱和</p></div>`;
+                }
+                
+                if (inputAdc > maxAdc) {
+                    adcWarning = `<div class="warning-box"><p>⚠️ 输入ADC值 ${inputAdc} 超过${adcBits}位ADC最大值 ${maxAdc}</p></div>`;
+                }
+                
+                // 计算分辨率（每级电压）
+                const resolution = refVoltage / maxAdc;
+                
+                // 显示结果
+                let resultHtml = `
+                    <h4 class="text-lg font-bold mb-4">转换结果</h4>
+                    
+                    <div class="info-box mb-4">
+                        <h5 class="font-bold">当前设置</h5>
+                        <p><strong>参考电压:</strong> ${refVoltage.toFixed(2)} V</p>
+                        <p><strong>ADC分辨率:</strong> ${adcBits}位 (${maxAdc + 1}级)</p>
+                        <p><strong>电压分辨率:</strong> ${resolution.toFixed(6)} V/级</p>
+                    </div>
+                    
+                    <div class="info-box mb-4">
+                        <h5 class="font-bold">电压 → ADC值</h5>
+                        <p><strong>输入电压:</strong> ${inputVoltage.toFixed(4)} V</p>
+                        <p><strong>对应${adcBits}位ADC值:</strong> ${voltageToAdc}</p>
+                        ${voltageWarning}
+                    </div>
+                    
+                    <div class="info-box mb-4">
+                        <h5 class="font-bold">ADC值 → 电压</h5>
+                        <p><strong>输入ADC值:</strong> ${inputAdc}</p>
+                        <p><strong>对应电压:</strong> ${adcToVoltage.toFixed(6)} V</p>
+                        ${adcWarning}
+                    </div>
+                    
+                    <div class="info-box">
+                        <h5 class="font-bold">同电压下的其他分辨率</h5>
+                        <p><strong>12位ADC值:</strong> ${voltageToAdc12} (参考电压 ${refVoltage}V)</p>
+                        <p><strong>16位ADC值:</strong> ${voltageToAdc16} (参考电压 ${refVoltage}V)</p>
+                    </div>
+                `;
+                
+                document.getElementById('adcResult').innerHTML = resultHtml;
+                
+                // 更新对照表
+                updateComparisonTable(refVoltage, inputVoltage);
+                
+            } catch (error) {
+                document.getElementById('adcResult').innerHTML = `<div class="error-box"><p>转换错误: ${error.message}</p></div>`;
+                console.error('ADC conversion error:', error);
+            }
+        }
+
+        // 更新对照表
+        function updateComparisonTable(refVoltage, inputVoltage) {
+            const table = document.getElementById('adcComparisonTable');
+            
+            // 清除现有数据行（保留表头）
+            while (table.rows.length > 1) {
+                table.deleteRow(1);
+            }
+            
+            // 生成常用电压点对照
+            const voltagePoints = [];
+            
+            // 根据输入电压生成相关电压点
+            if (inputVoltage > 0) {
+                voltagePoints.push(inputVoltage);
+                voltagePoints.push(inputVoltage * 0.5);
+                voltagePoints.push(inputVoltage * 0.75);
+                voltagePoints.push(inputVoltage * 0.25);
+                voltagePoints.push(inputVoltage * 0.1);
+                voltagePoints.push(inputVoltage * 0.9);
+            }
+            
+            // 添加标准电压点
+            voltagePoints.push(0.1, 0.2, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.3, 3.6, 4.0, 4.2, 5.0);
+            
+            // 去重并过滤（在参考电压范围内）
+            const uniqueVoltages = [...new Set(voltagePoints)]
+                .filter(v => v > 0 && v <= refVoltage * 1.1)
+                .sort((a, b) => a - b);
+            
+            // 计算12位和16位ADC值
+            const maxAdc12 = 4095;
+            const maxAdc16 = 65535;
+            
+            // 显示最多10个点
+            const displayPoints = uniqueVoltages.slice(0, 10);
+            
+            for (const voltage of displayPoints) {
+                const adc12 = Math.round((voltage / refVoltage) * maxAdc12);
+                const adc16 = Math.round((voltage / refVoltage) * maxAdc16);
+                
+                const row = table.insertRow();
+                row.insertCell(0).textContent = voltage.toFixed(2) + ' V';
+                row.insertCell(1).textContent = adc12;
+                row.insertCell(2).textContent = adc16;
+            }
+        }
+
+        // 初始化计算类型切换
+        function initCalcType() {
+            document.getElementById('calc-type').addEventListener('change', function() {
+                const type = this.value;
+                document.getElementById('ohms-inputs').style.display = type === 'ohms' ? 'block' : 'none';
+                document.getElementById('power-inputs').style.display = type === 'power' ? 'block' : 'none';
+                document.getElementById('capacitor-inputs').style.display = type === 'capacitor' ? 'block' : 'none';
+            });
+
+            // 电容计算类型切换
+            document.getElementById('capacitor-type').addEventListener('change', function() {
+                const type = this.value;
+                document.getElementById('capacitor-series').style.display = type === 'series' ? 'block' : 'none';
+                document.getElementById('capacitor-parallel').style.display = type === 'parallel' ? 'block' : 'none';
+                document.getElementById('capacitor-charging').style.display = type === 'charging' ? 'block' : 'none';
+            });
+
+            // 电感计算类型切换
+            document.getElementById('inductor-type').addEventListener('change', function() {
+                const type = this.value;
+                document.getElementById('inductor-series').style.display = type === 'series' ? 'block' : 'none';
+                document.getElementById('inductor-parallel').style.display = type === 'parallel' ? 'block' : 'none';
+                document.getElementById('inductor-time').style.display = type === 'inductor-time' ? 'block' : 'none';
+            });
+
+            // 运放类型切换
+            document.getElementById('op-amp-type').addEventListener('change', function() {
+                const type = this.value;
+                document.getElementById('op-amp-inverting').style.display = type === 'inverting' ? 'block' : 'none';
+                document.getElementById('op-amp-non-inverting').style.display = type === 'non-inverting' ? 'block' : 'none';
+                document.getElementById('op-amp-differential').style.display = type === 'differential' ? 'block' : 'none';
+            });
+        }
+
+        // 基础电子学计算
+        function calculateBasicElectronics() {
+            try {
+                const type = document.getElementById('calc-type').value;
+                let result = '';
+                
+                if (type === 'ohms') {
+                    const voltage = parseFloat(document.getElementById('calc-voltage').value);
+                    const resistance = parseFloat(document.getElementById('calc-resistance').value);
+                    const current = voltage / resistance;
+                    const power = voltage * current;
+                    
+                    result = `
+                        <div class="info-box">
+                            <h5 class="font-bold">欧姆定律计算结果</h5>
+                            <p><strong>电压:</strong> ${voltage.toFixed(3)} V</p>
+                            <p><strong>电阻:</strong> ${resistance.toFixed(1)} Ω</p>
+                            <p><strong>电流:</strong> ${(current * 1000).toFixed(3)} mA</p>
+                            <p><strong>功率:</strong> ${(power * 1000).toFixed(3)} mW</p>
+                        </div>
+                    `;
+                    
+                } else if (type === 'power') {
+                    const voltage = parseFloat(document.getElementById('calc-power-voltage').value);
+                    const current = parseFloat(document.getElementById('calc-current').value);
+                    const power = voltage * current;
+                    const resistance = voltage / current;
+                    
+                    result = `
+                        <div class="info-box">
+                            <h5 class="font-bold">功率计算结果</h5>
+                            <p><strong>电压:</strong> ${voltage.toFixed(3)} V</p>
+                            <p><strong>电流:</strong> ${(current * 1000).toFixed(3)} mA</p>
+                            <p><strong>功率:</strong> ${(power * 1000).toFixed(3)} mW (${power.toFixed(6)} W)</p>
+                            <p><strong>等效电阻:</strong> ${resistance.toFixed(1)} Ω</p>
+                        </div>
+                    `;
+                    
+                } else if (type === 'capacitor') {
+                    const capacitance = parseFloat(document.getElementById('calc-capacitor').value) * 1e-6;
+                    const resistor = parseFloat(document.getElementById('calc-resistor-cap').value) * 1000;
+                    const targetVoltage = parseFloat(document.getElementById('calc-target-voltage').value);
+                    const sourceVoltage = parseFloat(document.getElementById('calc-source-voltage').value);
+                    
+                    if (targetVoltage >= sourceVoltage) {
+                        result = '<div class="warning-box"><p>目标电压必须小于电源电压!</p></div>';
+                    } else {
+                        const timeConstant = resistor * capacitance;
+                        const time = -timeConstant * Math.log(1 - targetVoltage / sourceVoltage);
+                        const percentCharged = (1 - Math.exp(-time / timeConstant)) * 100;
+                        
+                        result = `
+                            <div class="info-box">
+                                <h5 class="font-bold">电容充电时间计算结果</h5>
+                                <p><strong>电容:</strong> ${document.getElementById('calc-capacitor').value} μF</p>
+                                <p><strong>电阻:</strong> ${document.getElementById('calc-resistor-cap').value} kΩ</p>
+                                <p><strong>时间常数 (τ):</strong> ${timeConstant.toFixed(3)} s</p>
+                                <p><strong>充电到 ${targetVoltage}V 所需时间:</strong> ${(time * 1000).toFixed(2)} ms</p>
+                                <p><strong>1τ (63.2%):</strong> ${(timeConstant * 1000).toFixed(2)} ms</p>
+                                <p><strong>3τ (95%):</strong> ${(timeConstant * 3 * 1000).toFixed(2)} ms</p>
+                                <p><strong>5τ (99.3%):</strong> ${(timeConstant * 5 * 1000).toFixed(2)} ms</p>
+                            </div>
+                        `;
+                    }
+                }
+                
+                document.getElementById('basic-result').innerHTML = result;
+                
+            } catch (error) {
+                document.getElementById('basic-result').innerHTML = `<div class="error-box"><p>计算错误: ${error.message}</p></div>`;
+            }
+        }
+
+        // 定时器/PWM计算
+        function calculateTimerPwm() {
+            try {
+                const clock = parseFloat(document.getElementById('timer-clock').value) * 1000000;
+                const psc = parseInt(document.getElementById('timer-prescaler').value);
+                const arr = parseInt(document.getElementById('timer-arr').value);
+                const ccr = parseInt(document.getElementById('timer-ccr').value);
+                
+                const pwmFreq = clock / ((psc + 1) * (arr + 1));
+                const dutyCycle = (ccr / (arr + 1)) * 100;
+                const resolution = Math.log2(arr + 1);
+                const period = (psc + 1) * (arr + 1) / clock;
+                
+                let dutyCycleWarning = '';
+                if (dutyCycle > 100) {
+                    dutyCycleWarning = '<div class="warning-box"><p>⚠️ CCR值超过ARR，占空比将被限制为100%</p></div>';
+                } else if (dutyCycle < 0) {
+                    dutyCycleWarning = '<div class="warning-box"><p>⚠️ CCR值为负，占空比将为0%</p></div>';
+                }
+                
+                const result = `
+                    <div class="info-box mb-4">
+                        <h5 class="font-bold">输入参数</h5>
+                        <p><strong>系统时钟:</strong> ${document.getElementById('timer-clock').value} MHz (${clock.toLocaleString()} Hz)</p>
+                        <p><strong>预分频 (PSC):</strong> ${psc}</p>
+                        <p><strong>自动重装载 (ARR):</strong> ${arr}</p>
+                        <p><strong>比较寄存器 (CCR):</strong> ${ccr}</p>
+                    </div>
+                    <div class="info-box">
+                        <h5 class="font-bold">PWM计算结果</h5>
+                        <p><strong>PWM频率:</strong> ${(pwmFreq / 1000).toFixed(2)} kHz (${pwmFreq.toFixed(0)} Hz)</p>
+                        <p><strong>PWM周期:</strong> ${(period * 1000000).toFixed(2)} μs</p>
+                        <p><strong>占空比:</strong> ${dutyCycle.toFixed(2)}%</p>
+                        <p><strong>分辨率:</strong> ${resolution.toFixed(1)} 位 (${arr + 1} 级)</p>
+                        <p><strong>高电平时间:</strong> ${((period * dutyCycle / 100) * 1000000).toFixed(2)} μs</p>
+                        <p><strong>低电平时间:</strong> ${((period * (100 - dutyCycle) / 100) * 1000000).toFixed(2)} μs</p>
+                    </div>
+                    ${dutyCycleWarning}
+                `;
+                
+                document.getElementById('timer-result').innerHTML = result;
+                
+            } catch (error) {
+                document.getElementById('timer-result').innerHTML = `<div class="error-box"><p>计算错误: ${error.message}</p></div>`;
+            }
+        }
+
+        // UART波特率计算
+        function calculateUart() {
+            try {
+                const mcuType = document.getElementById('uart-mcu-type').value;
+                const clock = parseFloat(document.getElementById('uart-clock').value) * 1000000;
+                const baudrate = parseInt(document.getElementById('uart-baudrate').value);
+                
+                let usartdiv, actualBaudrate, error;
+                let mantissa, fraction;
+                let result = '';
+                
+                if (mcuType === 'stm32') {
+                    usartdiv = clock / (16 * baudrate);
+                    mantissa = Math.floor(usartdiv);
+                    fraction = Math.round((usartdiv - mantissa) * 16);
+                    if (fraction >= 16) {
+                        mantissa += 1;
+                        fraction -= 16;
+                    }
+                    actualBaudrate = clock / (16 * (mantissa + fraction / 16));
+                    error = Math.abs(actualBaudrate - baudrate) / baudrate * 100;
+                    
+                    let errorWarning = '';
+                    if (error > 2) {
+                        errorWarning = '<div class="warning-box"><p>⚠️ 波特率误差超过2%，可能导致通信不稳定!</p></div>';
+                    } else if (error > 0.5) {
+                        errorWarning = '<div class="warning-box"><p>⚠️ 波特率误差较大，建议使用更高时钟频率或调整波特率!</p></div>';
+                    }
+                    
+                    const brrValue = (mantissa << 4) | fraction;
+                    
+                    result = `
+                        <div class="info-box mb-4">
+                            <h5 class="font-bold">输入参数</h5>
+                            <p><strong>APB时钟:</strong> ${document.getElementById('uart-clock').value} MHz</p>
+                            <p><strong>目标波特率:</strong> ${baudrate.toLocaleString()} bps</p>
+                        </div>
+                        <div class="info-box mb-4">
+                            <h5 class="font-bold">计算结果</h5>
+                            <p><strong>USARTDIV:</strong> ${usartdiv.toFixed(4)}</p>
+                            <p><strong>DIV_Mantissa:</strong> ${mantissa}</p>
+                            <p><strong>DIV_Fraction:</strong> ${fraction}</p>
+                            <p><strong>BRR寄存器值:</strong> 0x${brrValue.toString(16).toUpperCase()} (十进制: ${brrValue})</p>
+                            <p><strong>实际波特率:</strong> ${actualBaudrate.toLocaleString()} bps</p>
+                            <p><strong>波特率误差:</strong> ${error.toFixed(2)}%</p>
+                        </div>
+                        ${errorWarning}
+                        <div class="formula-box">
+                            <h5 class="font-bold">STM32寄存器配置</h5>
+                            <p class="font-mono">USART_BRR = (DIV_Mantissa << 4) | DIV_Fraction</p>
+                            <p class="font-mono">BRR = 0x${brrValue.toString(16).toUpperCase()}</p>
+                        </div>
+                    `;
+                    
+                } else {
+                    const uartDiv = clock / (2 * baudrate);
+                    mantissa = Math.floor(uartDiv);
+                    fraction = Math.round((uartDiv - mantissa) * 16);
+                    if (fraction >= 16) {
+                        mantissa += 1;
+                        fraction -= 16;
+                    }
+                    actualBaudrate = clock / (2 * (mantissa + fraction / 16));
+                    error = Math.abs(actualBaudrate - baudrate) / baudrate * 100;
+                    
+                    let errorWarning = '';
+                    if (error > 2) {
+                        errorWarning = '<div class="warning-box"><p>⚠️ 波特率误差超过2%，可能导致通信不稳定!</p></div>';
+                    }
+                    
+                    const brr1 = (mantissa >> 8) & 0xFF;
+                    const brr2 = mantissa & 0x0F;
+                    const brr3 = fraction;
+                    
+                    result = `
+                        <div class="info-box mb-4">
+                            <h5 class="font-bold">输入参数</h5>
+                            <p><strong>主时钟:</strong> ${document.getElementById('uart-clock').value} MHz</p>
+                            <p><strong>目标波特率:</strong> ${baudrate.toLocaleString()} bps</p>
+                        </div>
+                        <div class="info-box mb-4">
+                            <h5 class="font-bold">计算结果</h5>
+                            <p><strong>UART_DIV:</strong> ${uartDiv.toFixed(4)}</p>
+                            <p><strong>DIV_Mantissa:</strong> ${mantissa}</p>
+                            <p><strong>DIV_Fraction:</strong> ${fraction}</p>
+                            <p><strong>BRR1 (高位):</strong> 0x${brr1.toString(16).toUpperCase()}</p>
+                            <p><strong>BRR2 (中间4位):</strong> 0x${brr2.toString(16).toUpperCase()}</p>
+                            <p><strong>BRR3 (低位4位):</strong> 0x${brr3.toString(16).toUpperCase()}</p>
+                            <p><strong>实际波特率:</strong> ${actualBaudrate.toLocaleString()} bps</p>
+                            <p><strong>波特率误差:</strong> ${error.toFixed(2)}%</p>
+                        </div>
+                        ${errorWarning}
+                        <div class="formula-box">
+                            <h5 class="font-bold">STM8寄存器配置</h5>
+                            <p class="font-mono">UART_BRR1 = (DIV << 4) | 0x${brr1.toString(16).toUpperCase()}</p>
+                            <p class="font-mono">UART_BRR2 = 0x${((brr2 << 4) | brr3).toString(16).toUpperCase()}</p>
+                        </div>
+                    `;
+                }
+                
+                document.getElementById('uart-result').innerHTML = result;
+                
+            } catch (error) {
+                document.getElementById('uart-result').innerHTML = `<div class="error-box"><p>计算错误: ${error.message}</p></div>`;
+            }
+        }
+
+        // LED限流电阻计算
+        function calculateLedResistor() {
+            try {
+                const supply = parseFloat(document.getElementById('led-supply').value);
+                const forwardV = parseFloat(document.getElementById('led-forward-v').value);
+                const current = parseFloat(document.getElementById('led-current').value) / 1000;
+                
+                if (supply <= forwardV) {
+                    document.getElementById('led-result').innerHTML = '<div class="warning-box"><p>⚠️ 电源电压必须大于LED正向压降!</p></div>';
+                    return;
+                }
+                
+                const resistance = (supply - forwardV) / current;
+                const power = current * (supply - forwardV);
+                
+                // 推荐电阻值（最接近的标准电阻值）
+                const standardResistors = [10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82, 100, 120, 150, 180, 220, 270, 330, 390, 470, 560, 680, 820, 1000, 1200, 1500, 1800, 2200, 2700, 3300, 3900, 4700, 5600, 6800, 8200, 10000];
+                let recommendedResistor = standardResistors[0];
+                let minDiff = Math.abs(resistance - recommendedResistor);
+                
+                for (const r of standardResistors) {
+                    const diff = Math.abs(resistance - r);
+                    if (diff < minDiff) {
+                        minDiff = diff;
+                        recommendedResistor = r;
+                    }
+                }
+                
+                // 计算使用推荐电阻时的实际电流
+                const actualCurrent = (supply - forwardV) / recommendedResistor;
+                
+                const result = `
+                    <div class="info-box mb-4">
+                        <h5 class="font-bold">计算结果</h5>
+                        <p><strong>计算电阻值:</strong> ${resistance.toFixed(1)} Ω</p>
+                        <p><strong>推荐电阻值:</strong> ${recommendedResistor} Ω</p>
+                        <p><strong>计算功率:</strong> ${(power * 1000).toFixed(2)} mW</p>
+                        <p><strong>推荐电阻功率:</strong> ${Math.ceil(power * 2 * 1000) / 1000} W (至少2倍安全余量)</p>
+                    </div>
+                    <div class="info-box">
+                        <h5 class="font-bold">实际工作参数</h5>
+                        <p><strong>使用推荐电阻时的电流:</strong> ${(actualCurrent * 1000).toFixed(1)} mA</p>
+                        <p><strong>电压降 (电阻):</strong> ${(recommendedResistor * actualCurrent).toFixed(2)} V</p>
+                        <p><strong>电压降 (LED):</strong> ${forwardV.toFixed(2)} V</p>
+                        <p><strong>总电压:</strong> ${(recommendedResistor * actualCurrent + forwardV).toFixed(2)} V</p>
+                    </div>
+                `;
+                
+                document.getElementById('led-result').innerHTML = result;
+                
+            } catch (error) {
+                document.getElementById('led-result').innerHTML = `<div class="error-box"><p>计算错误: ${error.message}</p></div>`;
+            }
+        }
+
+        // 分压电路计算
+        function calculateVoltageDivider() {
+            try {
+                const inputVoltage = parseFloat(document.getElementById('vd-input-voltage').value);
+                const r1 = parseFloat(document.getElementById('vd-r1').value);
+                const r2 = parseFloat(document.getElementById('vd-r2').value);
+                const rload = parseFloat(document.getElementById('vd-rload').value) * 1000; // 转换为欧姆
+                
+                // 计算无负载时的分压
+                const voutNoLoad = inputVoltage * r2 / (r1 + r2);
+                
+                // 计算有负载时的分压
+                let voutWithLoad = voutNoLoad;
+                let parallelResistance = r2;
+                
+                if (rload > 0) {
+                    parallelResistance = (r2 * rload) / (r2 + rload);
+                    voutWithLoad = inputVoltage * parallelResistance / (r1 + parallelResistance);
+                }
+                
+                // 计算电流
+                const totalCurrentNoLoad = inputVoltage / (r1 + r2);
+                const totalCurrentWithLoad = rload > 0 ? inputVoltage / (r1 + parallelResistance) : totalCurrentNoLoad;
+                
+                // 计算功率
+                const powerR1 = Math.pow(totalCurrentWithLoad, 2) * r1;
+                const powerR2 = Math.pow(totalCurrentWithLoad, 2) * parallelResistance;
+                
+                let loadEffect = '';
+                if (rload > 0) {
+                    const loadEffectPercent = Math.abs((voutWithLoad - voutNoLoad) / voutNoLoad) * 100;
+                    loadEffect = `<p><strong>负载效应:</strong> ${loadEffectPercent.toFixed(2)}%</p>`;
+                }
+                
+                const result = `
+                    <div class="info-box mb-4">
+                        <h5 class="font-bold">分压计算结果</h5>
+                        <p><strong>输入电压 (Vin):</strong> ${inputVoltage.toFixed(2)} V</p>
+                        <p><strong>电阻 R1:</strong> ${r1.toLocaleString()} Ω</p>
+                        <p><strong>电阻 R2:</strong> ${r2.toLocaleString()} Ω</p>
+                        ${rload > 0 ? `<p><strong>负载电阻 Rload:</strong> ${(rload/1000).toFixed(1)} kΩ</p>` : ''}
+                    </div>
+                    <div class="info-box mb-4">
+                        <h5 class="font-bold">输出电压</h5>
+                        <p><strong>无负载时 Vout:</strong> ${voutNoLoad.toFixed(3)} V</p>
+                        ${rload > 0 ? `<p><strong>有负载时 Vout:</strong> ${voutWithLoad.toFixed(3)} V</p>` : ''}
+                        ${loadEffect}
+                    </div>
+                    <div class="info-box">
+                        <h5 class="font-bold">电流与功率</h5>
+                        <p><strong>总电流:</strong> ${(totalCurrentWithLoad * 1000).toFixed(3)} mA</p>
+                        <p><strong>R1 功率:</strong> ${(powerR1 * 1000).toFixed(2)} mW</p>
+                        <p><strong>R2 功率:</strong> ${(powerR2 * 1000).toFixed(2)} mW</p>
+                    </div>
+                `;
+                
+                document.getElementById('vd-result').innerHTML = result;
+                
+            } catch (error) {
+                document.getElementById('vd-result').innerHTML = `<div class="error-box"><p>计算错误: ${error.message}</p></div>`;
+            }
+        }
+
+        // 电容计算
+        function calculateCapacitor() {
+            try {
+                const type = document.getElementById('capacitor-type').value;
+                let result = '';
+                
+                if (type === 'series') {
+                    const c1 = parseFloat(document.getElementById('c1').value);
+                    const c2 = parseFloat(document.getElementById('c2').value);
+                    const c3 = parseFloat(document.getElementById('c3').value);
+                    
+                    let totalCapacitance = 0;
+                    let capacitors = [];
+                    
+                    if (c1 > 0) capacitors.push(c1);
+                    if (c2 > 0) capacitors.push(c2);
+                    if (c3 > 0) capacitors.push(c3);
+                    
+                    if (capacitors.length === 0) {
+                        result = '<div class="warning-box"><p>请至少输入一个电容值!</p></div>';
+                    } else {
+                        for (const c of capacitors) {
+                            totalCapacitance += 1 / c;
+                        }
+                        totalCapacitance = 1 / totalCapacitance;
+                        
+                        result = `
+                            <div class="info-box">
+                                <h5 class="font-bold">串联电容计算结果</h5>
+                                <p><strong>电容 C1:</strong> ${c1} μF</p>
+                                <p><strong>电容 C2:</strong> ${c2} μF</p>
+                                ${c3 > 0 ? `<p><strong>电容 C3:</strong> ${c3} μF</p>` : ''}
+                                <p class="font-bold mt-2">总电容: ${totalCapacitance.toFixed(3)} μF</p>
+                            </div>
+                        `;
+                    }
+                    
+                } else if (type === 'parallel') {
+                    const c1 = parseFloat(document.getElementById('pc1').value);
+                    const c2 = parseFloat(document.getElementById('pc2').value);
+                    const c3 = parseFloat(document.getElementById('pc3').value);
+                    
+                    let totalCapacitance = 0;
+                    
+                    if (c1 > 0) totalCapacitance += c1;
+                    if (c2 > 0) totalCapacitance += c2;
+                    if (c3 > 0) totalCapacitance += c3;
+                    
+                    if (totalCapacitance === 0) {
+                        result = '<div class="warning-box"><p>请至少输入一个电容值!</p></div>';
+                    } else {
+                        result = `
+                            <div class="info-box">
+                                <h5 class="font-bold">并联电容计算结果</h5>
+                                <p><strong>电容 C1:</strong> ${c1} μF</p>
+                                <p><strong>电容 C2:</strong> ${c2} μF</p>
+                                ${c3 > 0 ? `<p><strong>电容 C3:</strong> ${c3} μF</p>` : ''}
+                                <p class="font-bold mt-2">总电容: ${totalCapacitance.toFixed(3)} μF</p>
+                            </div>
+                        `;
+                    }
+                    
+                } else if (type === 'charging') {
+                    const capacitance = parseFloat(document.getElementById('charge-c').value) * 1e-6;
+                    const resistance = parseFloat(document.getElementById('charge-r').value) * 1000;
+                    const voltage = parseFloat(document.getElementById('charge-v').value);
+                    
+                    const timeConstant = resistance * capacitance;
+                    
+                    result = `
+                        <div class="info-box">
+                            <h5 class="font-bold">电容充电时间计算结果</h5>
+                            <p><strong>电容:</strong> ${document.getElementById('charge-c').value} μF</p>
+                            <p><strong>电阻:</strong> ${document.getElementById('charge-r').value} kΩ</p>
+                            <p><strong>电源电压:</strong> ${voltage} V</p>
+                            <p><strong>时间常数 (τ):</strong> ${timeConstant.toFixed(3)} s</p>
+                            <p><strong>1τ (63.2%):</strong> ${(timeConstant * 1000).toFixed(2)} ms</p>
+                            <p><strong>3τ (95%):</strong> ${(timeConstant * 3 * 1000).toFixed(2)} ms</p>
+                            <p><strong>5τ (99.3%):</strong> ${(timeConstant * 5 * 1000).toFixed(2)} ms</p>
+                        </div>
+                    `;
+                }
+                
+                document.getElementById('capacitor-result').innerHTML = result;
+                
+            } catch (error) {
+                document.getElementById('capacitor-result').innerHTML = `<div class="error-box"><p>计算错误: ${error.message}</p></div>`;
+            }
+        }
+
+        // 电感计算
+        function calculateInductor() {
+            try {
+                const type = document.getElementById('inductor-type').value;
+                let result = '';
+                
+                if (type === 'series') {
+                    const l1 = parseFloat(document.getElementById('l1').value);
+                    const l2 = parseFloat(document.getElementById('l2').value);
+                    const l3 = parseFloat(document.getElementById('l3').value);
+                    
+                    let totalInductance = 0;
+                    
+                    if (l1 > 0) totalInductance += l1;
+                    if (l2 > 0) totalInductance += l2;
+                    if (l3 > 0) totalInductance += l3;
+                    
+                    if (totalInductance === 0) {
+                        result = '<div class="warning-box"><p>请至少输入一个电感值!</p></div>';
+                    } else {
+                        result = `
+                            <div class="info-box">
+                                <h5 class="font-bold">串联电感计算结果</h5>
+                                <p><strong>电感 L1:</strong> ${l1} mH</p>
+                                <p><strong>电感 L2:</strong> ${l2} mH</p>
+                                ${l3 > 0 ? `<p><strong>电感 L3:</strong> ${l3} mH</p>` : ''}
+                                <p class="font-bold mt-2">总电感: ${totalInductance.toFixed(3)} mH</p>
+                            </div>
+                        `;
+                    }
+                    
+                } else if (type === 'parallel') {
+                    const l1 = parseFloat(document.getElementById('pl1').value);
+                    const l2 = parseFloat(document.getElementById('pl2').value);
+                    const l3 = parseFloat(document.getElementById('pl3').value);
+                    
+                    let totalInductance = 0;
+                    let inductors = [];
+                    
+                    if (l1 > 0) inductors.push(l1);
+                    if (l2 > 0) inductors.push(l2);
+                    if (l3 > 0) inductors.push(l3);
+                    
+                    if (inductors.length === 0) {
+                        result = '<div class="warning-box"><p>请至少输入一个电感值!</p></div>';
+                    } else {
+                        for (const l of inductors) {
+                            totalInductance += 1 / l;
+                        }
+                        totalInductance = 1 / totalInductance;
+                        
+                        result = `
+                            <div class="info-box">
+                                <h5 class="font-bold">并联电感计算结果</h5>
+                                <p><strong>电感 L1:</strong> ${l1} mH</p>
+                                <p><strong>电感 L2:</strong> ${l2} mH</p>
+                                ${l3 > 0 ? `<p><strong>电感 L3:</strong> ${l3} mH</p>` : ''}
+                                <p class="font-bold mt-2">总电感: ${totalInductance.toFixed(3)} mH</p>
+                            </div>
+                        `;
+                    }
+                    
+                } else if (type === 'inductor-time') {
+                    const inductance = parseFloat(document.getElementById('time-l').value) * 1e-3;
+                    const resistance = parseFloat(document.getElementById('time-r').value);
+                    
+                    const timeConstant = inductance / resistance;
+                    
+                    result = `
+                        <div class="info-box">
+                            <h5 class="font-bold">电感时间常数计算结果</h5>
+                            <p><strong>电感:</strong> ${document.getElementById('time-l').value} mH</p>
+                            <p><strong>电阻:</strong> ${document.getElementById('time-r').value} Ω</p>
+                            <p><strong>时间常数 (τ):</strong> ${timeConstant.toFixed(6)} s</p>
+                            <p><strong>1τ (63.2%):</strong> ${(timeConstant * 1000).toFixed(3)} ms</p>
+                            <p><strong>3τ (95%):</strong> ${(timeConstant * 3 * 1000).toFixed(3)} ms</p>
+                            <p><strong>5τ (99.3%):</strong> ${(timeConstant * 5 * 1000).toFixed(3)} ms</p>
+                        </div>
+                    `;
+                }
+                
+                document.getElementById('inductor-result').innerHTML = result;
+                
+            } catch (error) {
+                document.getElementById('inductor-result').innerHTML = `<div class="error-box"><p>计算错误: ${error.message}</p></div>`;
+            }
+        }
+
+        // 运放计算
+        function calculateOpAmp() {
+            try {
+                const type = document.getElementById('op-amp-type').value;
+                let result = '';
+                
+                if (type === 'inverting') {
+                    const rin = parseFloat(document.getElementById('rin').value) * 1000;
+                    const rf = parseFloat(document.getElementById('rf').value) * 1000;
+                    const vin = parseFloat(document.getElementById('vin').value);
+                    
+                    const gain = -rf / rin;
+                    const vout = gain * vin;
+                    
+                    result = `
+                        <div class="info-box">
+                            <h5 class="font-bold">反相放大器计算结果</h5>
+                            <p><strong>输入电阻 (Rin):</strong> ${document.getElementById('rin').value} kΩ</p>
+                            <p><strong>反馈电阻 (Rf):</strong> ${document.getElementById('rf').value} kΩ</p>
+                            <p><strong>输入电压 (Vin):</strong> ${vin} V</p>
+                            <p><strong>电压增益:</strong> ${gain.toFixed(2)}</p>
+                            <p class="font-bold mt-2">输出电压 (Vout): ${vout.toFixed(3)} V</p>
+                        </div>
+                    `;
+                    
+                } else if (type === 'non-inverting') {
+                    const rin = parseFloat(document.getElementById('nin-rin').value) * 1000;
+                    const rf = parseFloat(document.getElementById('nin-rf').value) * 1000;
+                    const vin = parseFloat(document.getElementById('nin-vin').value);
+                    
+                    const gain = 1 + (rf / rin);
+                    const vout = gain * vin;
+                    
+                    result = `
+                        <div class="info-box">
+                            <h5 class="font-bold">同相放大器计算结果</h5>
+                            <p><strong>输入电阻 (Rin):</strong> ${document.getElementById('nin-rin').value} kΩ</p>
+                            <p><strong>反馈电阻 (Rf):</strong> ${document.getElementById('nin-rf').value} kΩ</p>
+                            <p><strong>输入电压 (Vin):</strong> ${vin} V</p>
+                            <p><strong>电压增益:</strong> ${gain.toFixed(2)}</p>
+                            <p class="font-bold mt-2">输出电压 (Vout): ${vout.toFixed(3)} V</p>
+                        </div>
+                    `;
+                    
+                } else if (type === 'differential') {
+                    const r1 = parseFloat(document.getElementById('diff-r1').value) * 1000;
+                    const r2 = parseFloat(document.getElementById('diff-r2').value) * 1000;
+                    const v1 = parseFloat(document.getElementById('diff-v1').value);
+                    const v2 = parseFloat(document.getElementById('diff-v2').value);
+                    
+                    const gain = r2 / r1;
+                    const vout = gain * (v2 - v1);
+                    
+                    result = `
+                        <div class="info-box">
+                            <h5 class="font-bold">差分放大器计算结果</h5>
+                            <p><strong>电阻 R1:</strong> ${document.getElementById('diff-r1').value} kΩ</p>
+                            <p><strong>电阻 R2:</strong> ${document.getElementById('diff-r2').value} kΩ</p>
+                            <p><strong>输入电压 V1:</strong> ${v1} V</p>
+                            <p><strong>输入电压 V2:</strong> ${v2} V</p>
+                            <p><strong>电压增益:</strong> ${gain.toFixed(2)}</p>
+                            <p class="font-bold mt-2">输出电压 (Vout): ${vout.toFixed(3)} V</p>
+                        </div>
+                    `;
+                }
+                
+                document.getElementById('op-amp-result').innerHTML = result;
+                
+            } catch (error) {
+                document.getElementById('op-amp-result').innerHTML = `<div class="error-box"><p>计算错误: ${error.message}</p></div>`;
+            }
+        }
+
+        // 页面加载时初始化
+        window.onload = function() {
+            // 初始化电阻数量显示
+            const count = document.getElementById('resistorCount').value;
+            const r3Group = document.getElementById('r3Group');
+            const r3ToleranceGroup = document.getElementById('r3ToleranceGroup');
+            
+            if (count === '2') {
+                r3Group.style.display = 'none';
+                r3ToleranceGroup.style.display = 'none';
+            }
+            
+            // 初始化ADC对照表
+            updateComparisonTable(3.3, 0);
+            
+            // 初始化计算类型切换
+            initCalcType();
+        };
